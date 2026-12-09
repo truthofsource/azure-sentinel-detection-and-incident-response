@@ -1,0 +1,5 @@
+Arrivals
+| summarize Copies=count(), First=min(Arrival), EventTime=min(EventTime) by Collector, EventId
+| extend Delay=datetime_diff('second', First, EventTime)
+| summarize UniqueEvents=count(), ReceivedRows=sum(Copies), ReplayedRows=sum(Copies-1), P95DelaySeconds=percentile(iff(Delay>=0,Delay,long(null)),95), NegativeDelay=countif(Delay<0) by Collector, FirstArrivalHour=bin(First,1h)
+| order by FirstArrivalHour desc, Collector asc

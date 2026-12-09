@@ -1,0 +1,3 @@
+Heartbeats
+| summarize Runs=count(), Accepted=sum(Accepted), Failed=countif(Outcome=="failed"), Blocked=countif(Outcome=="blocked"), Backoffs=countif(Outcome=="backoff"), PeakPending=max(Pending), MaxCheckpointAgeSeconds=max(CheckpointAgeSeconds) by Collector, Hour=bin(TimeGenerated,1h)
+| order by Hour desc, Collector asc

@@ -1,0 +1,10 @@
+let Latest=Heartbeats | summarize arg_max(TimeGenerated, *) by Collector;
+let Traffic=Arrivals | summarize Copies=count(), First=min(Arrival), Last=max(Arrival), EventTime=min(EventTime) by Collector, EventId
+| extend Delay= datetime_diff('second',First,EventTime)
+| summarize LastArrival=max(Last), Rows=sum(Copies), DistinctIDs=count(), ExtraCopies=sum(Copies-1), FirstArrivalP95Seconds=percentile(iff(Delay>=0,Delay,long(null)),95) by Collector;
+datatable(Collector:string, ScheduledAtCheck:bool) ["HTTP", __HTTP__, "Operations", __OPERATIONS__]
+| join kind=leftouter Latest on Collector
+| join kind=leftouter Traffic on Collector
+| extend VerifiedAt=datetime(__VERIFIED__), LastHeartbeat=TimeGenerated
+| extend Status=case(now()-VerifiedAt > 24h, "Unknown - recheck configuration", not(ScheduledAtCheck) and LastHeartbeat > VerifiedAt+5m, "Unknown - activity after pause check", not(ScheduledAtCheck), "Paused at configuration check", isnull(LastHeartbeat) or LastHeartbeat < ago(15m), "Investigate - missing heartbeat", Outcome in ("failed","blocked") or CheckpointAgeSeconds>1200, "Investigate - delivery stalled", Outcome=="backoff","Retry pending", "Reporting")
+| project Collector, Status, VerifiedAt, LastHeartbeat, LastArrival, Outcome, Pending, CheckpointAgeSeconds, Rows7d=coalesce(Rows,0), DistinctIDs7d=coalesce(DistinctIDs,0), ExtraCopies7d=coalesce(ExtraCopies,0), FirstArrivalP95Seconds

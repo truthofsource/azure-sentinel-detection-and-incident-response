@@ -276,6 +276,10 @@ The actual platform now also sends selected recovery, terminal email-delivery an
 
 [Sources, diagram, query, acceptance and limits](docs/OPERATIONS-COLLECTION.md) explains this later extension. Native Entra audit and interactive sign-in logs already arrive through a separate route; this does not imply workload-sign-in collection or complete identity-threat detections.
 
+## Detection pipeline health
+
+The [workbook walkthrough](monitoring/detection-pipeline-health/README.md) shows how to distinguish quiet traffic from a silent collector. It includes the six monitoring signals, runnable KQL, a responder checklist and fictional tests for delays, missed heartbeats and replay.
+
 ## Proof It Works
 
 ### 1. Selected original source tests run offline

@@ -1,0 +1,3 @@
+union (CareOpsSecurityHttp_CL | where Environment=="production" and Schema=="careops.security.http.v1" and SourceResourceId =~ "__SOURCE__" | extend Collector="HTTP", Arrival=ingestion_time()), (CareOpsSecurityOperations_CL | where Environment=="production" and Schema=="careops.security.operations.v1" | extend Collector="Operations", Arrival=ingestion_time())
+| where TimeGenerated > ago(8d) and Arrival > ago(7d)
+| project Collector, EventId, EventTime=TimeGenerated, Arrival

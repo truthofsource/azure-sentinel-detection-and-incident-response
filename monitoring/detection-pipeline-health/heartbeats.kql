@@ -1,0 +1,7 @@
+workspace("__OPS__").AppTraces
+| where TimeGenerated > ago(7d) and _ResourceId =~ "__SOURCE__"
+| extend D=parse_json(Message)
+| where tostring(D.schema) in ("careops.security.delivery.v1","careops.security.operations.delivery.v1")
+| extend Collector=iff(tostring(D.schema)=="careops.security.delivery.v1","HTTP","Operations"), Outcome=tostring(D.outcome)
+| where Outcome != "busy"
+| project TimeGenerated, Collector, Outcome, Pending=tolong(D.pending), CheckpointAgeSeconds=tolong(D.checkpointAgeSeconds), Accepted=tolong(D.accepted)

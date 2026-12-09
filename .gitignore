@@ -13,3 +13,4 @@ __pycache__/
 *.pem
 *.key
 *.pfx
+/monitoring/detection-pipeline-health/workbook.local.json
